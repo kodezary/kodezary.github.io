@@ -1,0 +1,89 @@
+---
+
+import Header from '../components/Header.astro';
+import '../styles/global.css';
+import type { Props } from '../types/layout';
+import type { Lang_code } from '../types/i18n';
+import { languages, routes } from '../i18n/config';
+import { get_lang_from_url, get_translations, get_route_key } from '../i18n/utils';
+
+
+// "title" is required, "description" is optional (see types/layout.ts)
+const { title, description } = Astro.props;
+
+
+
+// Language of the current page: "fr" or "en"
+const current_lang = get_lang_from_url(Astro.url);
+
+// Site-wide texts in the current language
+const site = get_translations(current_lang).site;
+
+// Use the page description if given, otherwise the default site description
+const meta_description = description ?? site.description;
+
+
+
+// Key of the current page ("goal", "projects"...), or undefined if unknown
+const route_key = get_route_key(Astro.url.pathname, current_lang);
+
+// Full address of this page in every language, so Google can link
+// the French and English versions together.
+const alternate_links = route_key
+  ? (Object.keys(languages) as Lang_code[]).map((lang_code) => ({
+      lang_code,
+      href: new URL(routes[lang_code][route_key], Astro.site).href,
+    }))
+  : [];
+
+  
+
+// We only redirect from the root page "/", never from other pages
+// (Google does not like automatic redirections everywhere).
+const is_root_page = Astro.url.pathname === '/';
+---
+
+<html lang={current_lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={meta_description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Links to the other language versions of this page -->
+    {alternate_links.map(({ lang_code, href }) => (
+      <link rel="alternate" hreflang={lang_code} href={href} />
+    ))}
+
+    <!-- Root page only: send English-speaking visitors to /en/ -->
+    {is_root_page && (
+      <script is:inline>
+        try {
+          // 1. Language saved when the visitor clicked the FR / EN button
+          const saved_lang = localStorage.getItem('preferred_lang');
+
+          // 2. Language of the browser: "fr..." means French, anything else English
+          const browser_lang = navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en';
+
+          // The saved choice wins over the browser language
+          const wanted_lang = saved_lang || browser_lang;
+
+          if (wanted_lang === 'en') {
+            location.replace('/en/');
+          }
+        } catch (error) {
+          // Storage can be blocked: we stay on the French page
+        }
+      </script>
+    )}
+  </head>
+
+  <body>
+    <Header />
+    <main>
+      <!-- The content of each page is inserted here -->
+      <slot />
+    </main>
+  </body>
+</html>

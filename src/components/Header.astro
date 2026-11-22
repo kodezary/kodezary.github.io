@@ -1,0 +1,119 @@
+---
+
+import '../styles/header.css';
+import { languages, routes } from '../i18n/config';
+import {
+  get_lang_from_url,
+  get_translations,
+  normalize_path,
+  get_route_key,
+} from '../i18n/utils';
+import type { Lang_code, Route_key } from '../types/i18n';
+
+
+
+// Language of the current page: "fr" or "en" (read from the URL)
+const current_lang = get_lang_from_url(Astro.url);
+
+// Menu texts in the current language (home, projects, goal...)
+const menu = get_translations(current_lang).menu;
+
+// Current path without a trailing slash: "/en/goal/" becomes "/en/goal"
+const current_path = normalize_path(Astro.url.pathname);
+
+
+
+// The pages shown in the menu, in display order.
+// To add a page: add a line here and a text in menu.json (fr and en).
+const menu_items: { route_key: Route_key; label: string }[] = [
+  { route_key: 'home', label: menu.home },
+  { route_key: 'projects', label: menu.projects },
+
+];
+
+// Tells if a menu link points to the page we are on
+function is_active(route_key: Route_key, link_path: string): boolean {
+  const normalized_link_path = normalize_path(link_path);
+
+  // The home link is active only on the exact home page
+  // (otherwise it would be active everywhere, since all paths start with "/")
+  if (route_key === 'home') {
+    return current_path === normalized_link_path;
+  }
+
+  // Other links are active on their page and on its sub-pages
+  return current_path.startsWith(normalized_link_path);
+}
+
+// Final list used by the HTML below: each link gets its address and its state
+const menu_links = menu_items.map(({ route_key, label }) => {
+  const href = routes[current_lang][route_key];
+  return { href, label, active: is_active(route_key, href) };
+});
+
+
+
+// Key of the current page ("goal", "projects"...), or undefined if unknown
+const current_route_key = get_route_key(Astro.url.pathname, current_lang);
+
+// The other languages to offer (if we are on "fr", this is just ["en"])
+const other_langs = (Object.keys(languages) as Lang_code[]).filter(
+  (lang_code) => lang_code !== current_lang
+);
+
+// Address of the same page in another language.
+// If the page has no translation yet, we go to the home page of that language.
+function get_switch_href(lang_code: Lang_code): string {
+  return routes[lang_code][current_route_key ?? 'home'];
+}
+---
+
+<header class="site-header">
+  <div class="site-header__bar">
+    <!-- Logo: links to the home page of the current language -->
+    <a href={routes[current_lang].home} class="site-header__logo">Kodezary</a>
+
+    <nav class="site-header__nav" aria-label={menu.aria_label}>
+      <!-- One link per menu item -->
+      {menu_links.map((link) => (
+        <a
+          href={link.href}
+          class:list={['site-header__link', { active: link.active }]}
+          aria-current={link.active ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+
+      <!-- Language switch button (FR / EN) -->
+      {other_langs.map((lang_code) => (
+        <a
+          href={get_switch_href(lang_code)}
+          class="site-header__lang"
+          lang={lang_code}
+          hreflang={lang_code}
+          data-lang={lang_code}
+          aria-label={languages[lang_code]}
+        >
+          {lang_code.toUpperCase()}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Remember the language chosen by the visitor.
+  // The home page reads this value to avoid redirecting against their choice.
+  const lang_buttons = document.querySelectorAll<HTMLAnchorElement>('.site-header__lang');
+
+  lang_buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      try {
+        localStorage.setItem('preferred_lang', button.dataset.lang ?? '');
+      } catch {
+        // Storage can be blocked by the browser: we simply ignore it
+      }
+    });
+  });
+</script>

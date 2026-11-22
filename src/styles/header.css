@@ -1,0 +1,77 @@
+/* Header container: stays visible when scrolling */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(239, 232, 221, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Inner bar: logo on the left, menu on the right */
+.site-header__bar {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.site-header__logo {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: #222;
+  text-decoration: none;
+}
+
+.site-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Menu link (pill shape) */
+.site-header__link {
+  color: #333;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.site-header__link:hover {
+  background: white;
+}
+
+/* Link of the page we are on */
+.site-header__link.active {
+  background: #222;
+  color: white;
+}
+
+/* Language switch button */
+.site-header__lang {
+  color: #333;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.5rem 0.75rem;
+  margin-left: 0.5rem;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 999px;
+}
+
+.site-header__lang:hover {
+  background: white;
+}
+
+/* Visible outline for keyboard navigation */
+.site-header__link:focus-visible,
+.site-header__lang:focus-visible,
+.site-header__logo:focus-visible {
+  outline: 2px solid #222;
+  outline-offset: 2px;
+}   

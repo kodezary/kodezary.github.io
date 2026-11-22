@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { get_lang_from_url, get_translations } from '../i18n/utils';
+
+// Menu texts are reused as a temporary title until the page has its own file
+const menu = get_translations(get_lang_from_url(Astro.url)).menu;
+---
+
+<Layout title={`Kodezary | ${menu.projects}`}>
+  <h1>{menu.projects}</h1>
+</Layout>

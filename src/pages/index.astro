@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { get_lang_from_url, get_translations } from '../i18n/utils';
+
+// Texts of the "presentation" file, in the language of the page
+const presentation = get_translations(get_lang_from_url(Astro.url)).presentation;
+---
+
+<Layout title={presentation.page_title} description={presentation.meta_description}>
+  <h1>{presentation.heading}</h1>
+
+  <!-- One <p> per paragraph written in presentation.json -->
+  {presentation.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+</Layout>
