@@ -29,6 +29,9 @@ jobs:
 
       - name: Install, build and upload the site
         uses: withastro/action@v3
+        with:
+          # Astro requires Node.js 22.23.4 or newer (the default here is 20)
+          node-version: 22
 
   # Job 2: publish the built site on GitHub Pages
   deploy:
